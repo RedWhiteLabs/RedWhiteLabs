@@ -51,7 +51,34 @@ const CONFIG = {
   sifreEtiketi: "KASA ŞİFRESİ",
   sifreTekrarButonu: "Şifreyi tekrar göster",
   bastanBaslatButonu: "Baştan başlat",
-  resimYokMetni: "resim yüklenemedi"
+  resimYokMetni: "resim yüklenemedi",
+
+  // --- bekleme ekrani (canli mekanizma) ---
+  bekleyisUstEtiketi: "HAZIRLANIYOR",
+  bekleyisSayacEtiketi: "Açılışa kalan süre",
+  bekleyisBaslangici: "2026-07-27T00:00:00+03:00",
+  bekleyisIlerlemeEtiketi: "YOL ALINDI",
+  mekanizmaKunyesi: "15 AĞUSTOS · 20:00",
+  bekleyisYakinAltMetni: "Neredeyse. Bu son saatler {lakap}.",
+  erisimMetni: "Açılışa {gun} gün {saat} saat {dakika} dakika kaldı.",
+  bekleyisSatirIpucu: "DOKUN — SIRADAKİNE BAK",
+  bekleyisSatirButonEtiketi: "Sıradaki satırı göster",
+  bekleyisSatirlari: [
+    "Bugün de aklımdaydın {lakap}. Yeni bir haber değil ama söylemek istedim.",
+    "Sayaç bir yerlerde çalışıyor. Ben de bir yerlerde bunu hazırlıyorum.",
+    "Acele etmene gerek yok. Bu kasa yalnızca senin için kilitli duruyor.",
+    "Bir şeyi beklemenin güzel tarafı: içindeki şeyi hak etmiş oluyorsun.",
+    "Sabah kalkarken ilk aklıma gelen şey oldun. Yine.",
+    "Bu ekranı kaç kere açtığını sayıyorum diye düşünme. Sayıyorum.",
+    "Kalan günler azalıyor, ama yay doluyor. Ben ikinciye bakıyorum.",
+    "Seninle en sıradan gün bile bir yere yazılmaya değer geliyor.",
+    "İçinde ne olduğunu tahmin etmeye çalışıyorsan: yanlış tahmin ediyorsun.",
+    "Bu bir hediye değil aslında. Sadece bir bahane.",
+    "Aynı takımı tutuyoruz, aynı sessizliği seviyoruz. Tesadüf değil.",
+    "Bugünkü satır kısa: iyi ki varsın.",
+    "Az kaldı. Ben senin kadar sabırlı değilim, itiraf ediyorum.",
+    "15 Ağustos'ta buraya geri gel. Kapı açık olacak."
+  ]
 };
 
 const ADIMLAR = [
@@ -192,38 +219,647 @@ button,input{font-family:inherit;color:inherit}
 .btn.gizli{visibility:hidden}
 .btn.yok{display:none}
 
-/* ---------- 1. geri sayım ---------- */
-#ekranGeri .baslik{
-  font-size:clamp(22px,6vw,34px);font-weight:700;letter-spacing:-.01em;margin:0 0 8px;
+/* ---------- 1. geri sayım — CANLI MEKANİZMA ---------- */
+/* Tüm seçiciler #ekranGeri altına kapsanmıştır. Global .etiket/.panel/.metal/.btn
+   kurallarının hiçbirinin üzerine yazılmaz; yeni sınıfların tamamı "mk" önekli. */
+
+#ekranGeri{
+  position:relative;
+  overflow:hidden;                          /* hale ve süpürme taşmaları burada kırpılır */
+
+  --mkBoy:clamp(226px,66vw,296px);          /* kadran çapı — tüm ölçüler bundan türer */
+  --mkPad:calc(var(--mkBoy) * .095);
+  --sayG:clamp(29px,8vw,44px);              /* saat/dk/sn flap genişliği */
+  --sayY:clamp(41px,11.4vw,60px);           /* saat/dk/sn flap yüksekliği */
+  --mkKenar:#33465e;
+  --mkKabart:rgba(255,255,255,.085);
+
+  /* --- ton merdiveni: varsayılan kademe (uzak) --- */
+  --tVurgu:#6f95ba;
+  --tRakam:#c9d8e9;
+  --tKor:0 0 10px rgba(127,176,220,.10);
+  --tYay:.66;
+  --tCentik:.42;
+  --tHale:rgba(24,52,84,.60);
+  --tHaleOp:.40;
+  --tNefes:11s;
+  --tAltin:#b08f52; --tAltinKor:rgba(198,164,96,.14);
 }
-#ekranGeri .altmetin{margin:0 auto 30px;max-width:34ch;color:var(--soluk);font-size:14px;line-height:1.6}
-.kadranlar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:560px;margin:0 auto}
-.kadran{
-  position:relative;overflow:hidden;
-  background:linear-gradient(180deg,#22303f,#131c27);
-  border:1px solid var(--metal);
-  border-radius:var(--yumusak);
-  padding:16px 4px 12px;
+#ekranGeri[data-ton="orta"]{
+  --tVurgu:#7aa6cf; --tRakam:#d5e3f2;
+  --tKor:0 0 14px rgba(140,190,232,.16);
+  --tYay:.77; --tCentik:.52;
+  --tHale:rgba(28,60,96,.66); --tHaleOp:.54; --tNefes:10s;
+  --tAltin:#c0a05f; --tAltinKor:rgba(206,174,104,.20);
+}
+#ekranGeri[data-ton="yakin"]{
+  --tVurgu:#86b4dd; --tRakam:#dfeaf7;
+  --tKor:0 0 18px rgba(150,198,238,.22);
+  --tYay:.86; --tCentik:.62;
+  --tHale:rgba(32,68,106,.74); --tHaleOp:.66; --tNefes:9s;
+  --tAltin:#cfb06c; --tAltinKor:rgba(216,184,114,.27);
+}
+#ekranGeri[data-ton="cokyakin"]{
+  --tVurgu:#9ac8ea; --tRakam:#e9f2fb;
+  --tKor:0 0 24px rgba(168,212,244,.30);
+  --tYay:.93; --tCentik:.72;
+  --tHale:rgba(38,78,121,.82); --tHaleOp:.78; --tNefes:7.5s;
+  --tAltin:#ddbe77; --tAltinKor:rgba(226,196,124,.35);
+}
+#ekranGeri[data-ton="son"]{
+  --tVurgu:#b2d9f6; --tRakam:#f2f8ff;
+  --tKor:0 0 30px rgba(186,224,250,.40);
+  --tYay:1; --tCentik:.84;
+  --tHale:rgba(44,90,138,.90); --tHaleOp:.90; --tNefes:6s;
+  --tAltin:#edcd83; --tAltinKor:rgba(238,210,136,.45);
+}
+#ekranGeri[data-ton="final"]{
+  --tVurgu:#d6ecff; --tRakam:#ffffff;
+  --tKor:0 0 36px rgba(212,238,255,.52);
+  --tYay:1; --tCentik:.96;
+  --tHale:rgba(52,104,156,1); --tHaleOp:1; --tNefes:4.6s;
+  --tAltin:#ffd75e; --tAltinKor:rgba(255,215,94,.58);
+}
+
+#ekranGeri .orta{position:relative;z-index:1;max-width:418px}
+#ekranGeri.ekran.giris{animation:mkEkranGir 300ms ease both}
+@keyframes mkEkranGir{from{opacity:0}to{opacity:1}}
+
+#ekranGeri .mkGizli{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+  overflow:hidden;white-space:nowrap;clip:rect(0 0 0 0);clip-path:inset(50%);
+}
+
+/* --- TEK arka ışık katmanı: transform yok, sadece opacity nefesi --- */
+#ekranGeri .mkHale{
+  position:absolute;z-index:0;pointer-events:none;display:block;
+  left:-24%;right:-24%;top:-6%;height:72%;
+  background:radial-gradient(52% 56% at 50% 34%,var(--tHale) 0%,rgba(14,23,34,0) 72%);
+  opacity:var(--tHaleOp);
+  animation:mkNefes var(--tNefes) ease-in-out infinite;
+  will-change:opacity;
+}
+@keyframes mkNefes{
+  0%,100%{opacity:calc(var(--tHaleOp) * .62)}
+  50%    {opacity:var(--tHaleOp)}
+}
+
+/* --- vidalar --- */
+#ekranGeri .mkVidalar{position:absolute;inset:0;pointer-events:none;z-index:4}
+#ekranGeri .mkVidalar i{
+  position:absolute;width:8px;height:8px;border-radius:50%;
+  background:
+    linear-gradient(90deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.5) 42%,rgba(0,0,0,.5) 58%,rgba(0,0,0,0) 58%),
+    radial-gradient(circle at 34% 28%,#8399b1,#26313f 68%,#171f28);
+  box-shadow:inset 0 -1px 1px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.07);
+}
+#ekranGeri .mkVidalar i:nth-child(1){top:9px;left:10px}
+#ekranGeri .mkVidalar i:nth-child(2){top:9px;right:10px}
+#ekranGeri .mkVidalar i:nth-child(3){bottom:9px;left:10px}
+#ekranGeri .mkVidalar i:nth-child(4){bottom:9px;right:10px}
+
+/* --- fırçalanmış metal dokusu (statik, tek seferlik boyama) --- */
+#ekranGeri .mkUstPlaka::before,
+#ekranGeri .mkMahfaza::before,
+#ekranGeri .mkNotPlaka::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:repeating-linear-gradient(106deg,rgba(255,255,255,.028) 0 1px,rgba(0,0,0,.028) 1px 4px);
+}
+#ekranGeri .mkTezgah::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:repeating-linear-gradient(96deg,rgba(255,255,255,.022) 0 1px,rgba(0,0,0,.03) 1px 5px);
+}
+
+/* --- speküler ışık süpürmesi: sadece transform + opacity, kademeli gecikme --- */
+#ekranGeri .mkUstPlaka::after,
+#ekranGeri .mkKadran::after,
+#ekranGeri .mkMahfaza::after{
+  content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:46%;
+  z-index:7;pointer-events:none;
+  background:linear-gradient(90deg,
+    rgba(255,255,255,0) 0%,
+    rgba(206,232,255,.05) 34%,
+    rgba(228,243,255,.13) 50%,
+    rgba(206,232,255,.05) 66%,
+    rgba(255,255,255,0) 100%);
+  animation:mkSupurme 9.5s linear infinite;
+}
+#ekranGeri .mkKadran::after{animation-delay:.6s}
+#ekranGeri .mkMahfaza::after{animation-delay:1.25s}
+@keyframes mkSupurme{
+  0%  {transform:translate3d(-110%,0,0) skewX(-15deg);opacity:0}
+  3%  {opacity:1}
+  17% {opacity:1}
+  21% {transform:translate3d(330%,0,0) skewX(-15deg);opacity:0}
+  100%{transform:translate3d(330%,0,0) skewX(-15deg);opacity:0}
+}
+
+/* --- üst künye plakası: gösterge lambası + başlık + alt metin --- */
+#ekranGeri .mkUstPlaka{
+  position:relative;overflow:hidden;isolation:isolate;
+  margin:0 auto 16px;padding:13px 22px 15px;
+  border-radius:14px;border:1px solid var(--mkKenar);
+  background:linear-gradient(180deg,#26364a 0%,#1b2635 55%,#141d29 100%);
+  box-shadow:inset 0 1px 0 var(--mkKabart),inset 0 -12px 24px -14px rgba(0,0,0,.9),0 14px 30px -20px #000;
+}
+#ekranGeri .mkUstEtiket{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:0 0 9px;
+  font-size:9px;font-weight:700;letter-spacing:.3em;text-indent:.3em;
+  text-transform:uppercase;color:var(--tVurgu);
+  transition:color 900ms linear;
+}
+#ekranGeri .mkLamba{
+  flex:0 0 auto;width:6px;height:6px;border-radius:50%;
+  background:var(--tVurgu);
+  box-shadow:0 0 8px var(--tVurgu),inset 0 -1px 1px rgba(0,0,0,.4);
+  animation:mkLambaNabiz 2.8s ease-in-out infinite;
+}
+@keyframes mkLambaNabiz{
+  0%,100%{opacity:.34;transform:scale(.8)}
+  50%    {opacity:1;transform:scale(1.14)}
+}
+#ekranGeri .mkBaslik{
+  position:relative;z-index:2;margin:0;
+  font-size:clamp(19px,5.2vw,26px);font-weight:700;line-height:1.28;letter-spacing:.005em;
+  color:#d8e8f9;
+  text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.13);
+}
+#ekranGeri .mkAlt{
+  position:relative;z-index:2;
+  margin:9px auto 0;max-width:30ch;
+  color:var(--soluk);font-size:13.5px;line-height:1.6;
+}
+
+/* --- mekanizma --- */
+#ekranGeri .mkMekanizma{position:relative}
+
+/* --- tezgah: şasi + dişliler --- */
+#ekranGeri .mkTezgah{
+  position:relative;overflow:hidden;isolation:isolate;
+  display:flex;align-items:center;justify-content:center;
+  padding:var(--mkPad);
+  border-radius:26px;border:1px solid #2c3d51;
+  background:radial-gradient(115% 95% at 50% -12%,#25364c 0%,#16202c 56%,#0d1622 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -26px 46px -28px #000,0 26px 54px -30px #000;
+}
+#ekranGeri .mkDisli{position:absolute;z-index:1;display:block;opacity:.9;will-change:transform}
+#ekranGeri .mkD1{
+  width:calc(var(--mkBoy)*.42);height:calc(var(--mkBoy)*.42);
+  left:calc(var(--mkBoy)*-.035);bottom:calc(var(--mkBoy)*-.075);
+  animation:mkDon 84s linear infinite;
+}
+#ekranGeri .mkD2{
+  width:calc(var(--mkBoy)*.30);height:calc(var(--mkBoy)*.30);
+  right:calc(var(--mkBoy)*-.03);top:calc(var(--mkBoy)*-.05);
+  animation:mkDonTers 57s linear infinite;
+}
+@keyframes mkDon{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes mkDonTers{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
+#ekranGeri .mkDisliGovde{fill:#1b2735;stroke:#334860;stroke-width:1.1}
+#ekranGeri .mkDisliGobek{fill:none;stroke:#2b3d52;stroke-width:1.6}
+#ekranGeri .mkDisliDelik{fill:#101a25;stroke:rgba(0,0,0,.7);stroke-width:1}
+
+/* --- kadran gövdesi --- */
+#ekranGeri .mkKadran{
+  position:relative;z-index:2;flex:0 0 auto;
+  width:var(--mkBoy);height:var(--mkBoy);
+  border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 50% 24%,#35485f 0%,#233245 44%,#16202c 76%,#0f1822 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.08),
-    inset 0 -14px 26px -14px rgba(0,0,0,.9),
-    0 16px 34px -22px #000;
+    inset 0 2px 0 rgba(255,255,255,.10),
+    inset 0 0 0 7px rgba(0,0,0,.22),
+    inset 0 0 0 8px rgba(255,255,255,.045),
+    inset 0 -20px 42px -22px rgba(0,0,0,.95),
+    0 0 0 1px #3c5069,
+    0 20px 44px -22px #000;
 }
-.kadran::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(158deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.02) 34%,transparent 55%);
+/* radyal fırça izi — STATİK, adım genişliği moiré riskine karşı 1.2/4 derece */
+#ekranGeri .mkKadran::before{
+  content:"";position:absolute;inset:0;border-radius:50%;z-index:1;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,
+    rgba(255,255,255,.034) 0deg 1.2deg,rgba(0,0,0,.034) 1.2deg 4deg);
+  opacity:.8;
 }
-.kadran .rakam{
-  display:block;
+#ekranGeri .mkArkSvg,#ekranGeri .mkHalkaSvg{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+}
+#ekranGeri .mkArkSvg{z-index:2}
+#ekranGeri .mkHalkaSvg{
+  z-index:3;font-family:inherit;
+  transform-origin:50% 50%;will-change:transform;
+  transition:transform 330ms cubic-bezier(.22,1.3,.36,1);
+}
+#ekranGeri .mkArkSvg circle{fill:none}
+#ekranGeri .mkBezelDis{stroke:rgba(0,0,0,.7);stroke-width:2}
+#ekranGeri .mkBezelIc{stroke:rgba(255,255,255,.05);stroke-width:1}
+#ekranGeri .mkYayOluk{stroke:rgba(0,0,0,.5);stroke-width:5.5}
+#ekranGeri .mkYay{
+  stroke:url(#mkYayBoya);stroke-width:3.6;stroke-linecap:round;
+  opacity:var(--tYay);
+  transition:opacity 900ms linear;
+}
+#ekranGeri .mkYay.mkAkis{
+  transition:stroke-dashoffset 1100ms cubic-bezier(.16,.84,.28,1),opacity 900ms linear;
+}
+#ekranGeri .mkOlukIc{stroke:rgba(0,0,0,.45);stroke-width:1.5}
+#ekranGeri .mkCentikK{stroke:#7f96b0;stroke-width:1.1;opacity:.45}
+#ekranGeri .mkCentikB{stroke:#cadff5;stroke-width:2.1;stroke-linecap:round;opacity:var(--tCentik)}
+#ekranGeri .mkCentikSayi{
+  fill:#a8c1db;font-size:11px;font-weight:700;
   font-variant-numeric:tabular-nums;
-  font-size:clamp(28px,8.5vw,52px);
-  font-weight:800;line-height:1;letter-spacing:.01em;
-  color:#eef4fb;
-  text-shadow:0 2px 0 rgba(0,0,0,.65),0 -1px 0 rgba(255,255,255,.10);
+  paint-order:stroke;stroke:rgba(0,0,0,.5);stroke-width:2.2;
+  opacity:calc(var(--tCentik) + .18);
 }
-.kadran .rakam.tik{animation:tikAnim 260ms ease}
-@keyframes tikAnim{0%{opacity:.45;transform:translateY(-2px)}100%{opacity:1;transform:none}}
-.kadran .etiket{display:block;margin-top:9px;font-size:9px;letter-spacing:.22em}
+
+/* --- yay ucundaki ışık boncuğu: tek eleman, tek transform --- */
+#ekranGeri .mkBoncukKafes{position:absolute;inset:0;z-index:4;pointer-events:none;display:block}
+#ekranGeri .mkBoncuk{
+  position:absolute;inset:0;display:block;
+  transform:rotate(0deg);will-change:transform;
+}
+#ekranGeri .mkBoncuk.mkAkis{transition:transform 1100ms cubic-bezier(.16,.84,.28,1)}
+#ekranGeri .mkBoncuk i{
+  position:absolute;left:50%;top:15%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#fff,#dcefff 40%,#6fa4d5 100%);
+  box-shadow:0 0 0 2px rgba(127,176,220,.16),0 0 12px 3px rgba(127,176,220,.45);
+  animation:mkBoncukNefes 2.6s ease-in-out infinite;
+}
+@keyframes mkBoncukNefes{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+
+/* --- göbek: kazınmış GÜN + etiket + yüzde --- */
+#ekranGeri .mkGobek{
+  position:absolute;left:21%;top:21%;width:58%;height:58%;z-index:5;
+  border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:calc(var(--mkBoy)*.012);
+  background:radial-gradient(circle at 50% 20%,#31445e 0%,#1f2c3d 50%,#131d29 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.12),
+    inset 0 -14px 28px -14px rgba(0,0,0,.92),
+    0 0 0 1px rgba(0,0,0,.6),
+    0 0 0 2px rgba(255,255,255,.05),
+    0 12px 26px -12px #000;
+}
+#ekranGeri .mkGunRakam{
+  position:relative;display:block;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"lnum" 1;
+  font-size:calc(var(--mkBoy)*.185);
+  font-weight:800;line-height:.98;letter-spacing:-.02em;
+  min-width:2ch;text-align:center;
+  color:var(--tRakam);
+  text-shadow:0 -1px 1px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.15),var(--tKor);
+  transition:color 900ms linear;
+}
+/* her gün dönümünde rakamın altından geçen ışık teli */
+#ekranGeri .mkGunRakam::after{
+  content:"";position:absolute;left:8%;right:8%;bottom:-3px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--tVurgu),transparent);
+  opacity:0;transform:scaleX(.22);
+}
+#ekranGeri .mkGunRakam.mkTik{animation:mkGunTik 900ms cubic-bezier(.18,.9,.24,1) both}
+#ekranGeri .mkGunRakam.mkTik::after{animation:mkIsin 620ms ease-out both}
+@keyframes mkGunTik{
+  0%  {opacity:.18;transform:translate3d(0,-.05em,0) scale(1.07)}
+  100%{opacity:1;transform:none}
+}
+@keyframes mkIsin{
+  0%  {opacity:.85;transform:scaleX(.22)}
+  100%{opacity:0;transform:scaleX(1)}
+}
+#ekranGeri .mkGunEtiket{
+  font-size:calc(var(--mkBoy)*.038);font-weight:700;
+  letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;
+  color:var(--tVurgu);white-space:nowrap;
+  transition:color 900ms linear;
+}
+#ekranGeri .mkYuzdeOluk{
+  display:block;width:44%;height:1px;margin:calc(var(--mkBoy)*.022) 0;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.75) 30%,rgba(0,0,0,.75) 70%,transparent);
+  box-shadow:0 1px 0 rgba(255,255,255,.07);
+}
+#ekranGeri .mkYuzde{
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+  font-size:calc(var(--mkBoy)*.044);font-weight:800;letter-spacing:.02em;
+  color:var(--tVurgu);white-space:nowrap;
+  transition:color 900ms linear;
+}
+
+/* --- mandal: her saniye tıklayan tırnak --- */
+#ekranGeri .mkMandalYuva{
+  position:absolute;z-index:6;left:50%;top:calc(var(--mkPad) - 17px);
+  width:calc(var(--mkBoy)*.105);transform:translateX(-50%);
+}
+#ekranGeri .mkMandal{display:block;width:100%;height:auto;transform-origin:50% 17.3%}
+#ekranGeri .mkPim{fill:#3d5270;stroke:rgba(0,0,0,.65);stroke-width:1.2}
+#ekranGeri .mkPimIc{fill:#0e1720}
+#ekranGeri .mkKol{fill:#8fa9c4;stroke:rgba(0,0,0,.7);stroke-width:1.1}
+#ekranGeri .mkKolIsik{fill:none;stroke:rgba(255,255,255,.42);stroke-width:1.3;stroke-linecap:round}
+#ekranGeri .mkMandal.mkTikla{animation:mkMandalTik 300ms cubic-bezier(.3,.1,.25,1) both}
+@keyframes mkMandalTik{
+  0%  {transform:rotate(0)}
+  20% {transform:rotate(-9deg)}
+  52% {transform:rotate(2.5deg)}
+  76% {transform:rotate(-1deg)}
+  100%{transform:rotate(0)}
+}
+
+/* --- SPLIT-FLAP: saat / dakika / saniye --- */
+#ekranGeri .mkFlaplar{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+#ekranGeri .mkFlap{
+  position:relative;display:block;flex:0 0 auto;
+  width:var(--sayG);height:var(--sayY);border-radius:6px;
+  background:#0b131d;
+  perspective:calc(var(--sayY)*3);
+  box-shadow:0 0 0 1px rgba(0,0,0,.85),0 2px 5px -2px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.05);
+}
+#ekranGeri .mkPanel,#ekranGeri .mkKanat{
+  position:absolute;left:0;right:0;height:50%;overflow:hidden;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+}
+#ekranGeri .mkPUst,#ekranGeri .mkKUst{
+  top:0;border-radius:6px 6px 0 0;
+  background:linear-gradient(180deg,#334761 0%,#2a3a51 55%,#243348 100%);
+}
+#ekranGeri .mkPAlt,#ekranGeri .mkKAlt{
+  bottom:0;border-radius:0 0 6px 6px;
+  background:linear-gradient(180deg,#1e2b3c 0%,#18222f 55%,#121b26 100%);
+}
+#ekranGeri .mkPanel{z-index:1}
+#ekranGeri .mkKanat{z-index:3;visibility:hidden}
+#ekranGeri .mkKUst{transform-origin:center bottom;transform:rotateX(0deg)}
+#ekranGeri .mkKAlt{transform-origin:center top;transform:rotateX(90deg);z-index:4}
+#ekranGeri .mkIc{
+  position:absolute;left:0;right:0;height:var(--sayY);
+  display:flex;align-items:center;justify-content:center;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"lnum" 1;
+  font-size:calc(var(--sayY)*.64);font-weight:800;line-height:1;
+  color:var(--tRakam);
+  text-shadow:0 1px 0 rgba(0,0,0,.7),0 -1px 0 rgba(255,255,255,.05);
+  transition:color 900ms linear;
+}
+#ekranGeri .mkPUst > .mkIc,#ekranGeri .mkKUst > .mkIc{top:0}
+#ekranGeri .mkPAlt > .mkIc,#ekranGeri .mkKAlt > .mkIc{bottom:0}
+#ekranGeri .mkFlap::before{                  /* sabit speküler kaplama */
+  content:"";position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:6px;
+  background:linear-gradient(152deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.02) 30%,rgba(255,255,255,0) 52%);
+}
+#ekranGeri .mkFlap::after{                   /* menteşe hattı — 3D hairline'ı gizler, SİLME */
+  content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:2px;
+  z-index:5;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.9) 0 1px,rgba(255,255,255,.075) 1px 2px);
+}
+#ekranGeri .mkKanat::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}
+#ekranGeri .mkKUst::after{background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.7) 100%)}
+#ekranGeri .mkKAlt::after{background:linear-gradient(0deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.62) 100%)}
+#ekranGeri .mkFlap.mkCevir .mkKanat{visibility:visible}
+#ekranGeri .mkFlap.mkCevir .mkKUst{animation:mkKanatUst 175ms cubic-bezier(.52,0,.88,.42) both}
+#ekranGeri .mkFlap.mkCevir .mkKAlt{animation:mkKanatAlt 235ms 170ms cubic-bezier(.2,.82,.34,1.1) both}
+#ekranGeri .mkFlap.mkCevir .mkKUst::after{animation:mkGolgeAc 175ms linear both}
+#ekranGeri .mkFlap.mkCevir .mkKAlt::after{animation:mkGolgeKapa 235ms 170ms linear both}
+@keyframes mkKanatUst{from{transform:rotateX(0deg)}to{transform:rotateX(-90deg)}}
+@keyframes mkKanatAlt{from{transform:rotateX(90deg)}to{transform:rotateX(0deg)}}
+@keyframes mkGolgeAc{from{opacity:0}to{opacity:.95}}
+@keyframes mkGolgeKapa{from{opacity:1}to{opacity:0}}
+
+/* --- mahfaza --- */
+#ekranGeri .mkMahfaza{
+  position:relative;overflow:hidden;isolation:isolate;
+  margin:15px auto 0;
+  display:flex;align-items:flex-start;justify-content:center;
+  gap:clamp(5px,2vw,10px);
+  padding:clamp(11px,3.4vw,15px) clamp(10px,3vw,14px) clamp(10px,3vw,13px);
+  border-radius:17px;border:1px solid #2e4054;
+  background:linear-gradient(180deg,#24344a 0%,#18232f 58%,#101923 100%);
+  box-shadow:inset 0 1px 0 var(--mkKabart),inset 0 -18px 32px -20px rgba(0,0,0,.92),0 18px 38px -24px #000;
+}
+#ekranGeri .mkGrup{
+  position:relative;z-index:2;min-width:0;
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+}
+#ekranGeri .mkEtiketMini{
+  font-size:8.5px;font-weight:700;letter-spacing:.18em;text-indent:.18em;
+  text-transform:uppercase;white-space:nowrap;color:#8ea6c0;
+  text-shadow:0 1px 0 rgba(255,255,255,.055),0 -1px 1px rgba(0,0,0,.85);
+}
+#ekranGeri .mkIkiNokta{
+  position:relative;z-index:2;flex:0 0 auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:var(--sayY);gap:calc(var(--sayY)*.2);padding:0 1px;
+}
+#ekranGeri .mkIkiNokta i{
+  width:4px;height:4px;border-radius:50%;background:var(--tVurgu);
+  box-shadow:0 0 0 1px rgba(0,0,0,.55);
+  opacity:.3;transition:opacity 220ms linear,background-color 900ms linear;
+}
+#ekranGeri .mkMahfaza.mkVurus .mkIkiNokta i{opacity:.95}
+
+/* --- yol şeridi: gün başına bir diş --- */
+#ekranGeri .mkSerit{margin:18px auto 0;width:100%}
+#ekranGeri .mkSeritUst{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  margin:0 4px 8px;
+}
+#ekranGeri .mkMikro{
+  font-size:8.5px;font-weight:700;letter-spacing:.26em;text-indent:.26em;
+  text-transform:uppercase;color:#6f849c;white-space:nowrap;
+  text-shadow:0 1px 0 rgba(255,255,255,.05);
+}
+#ekranGeri .mkMikro.mkSag{color:var(--tVurgu);transition:color 900ms linear}
+#ekranGeri .mkRay{
+  position:relative;padding:7px 8px;border-radius:11px;
+  background:linear-gradient(180deg,#111b26,#0a121b);
+  box-shadow:
+    inset 0 2px 5px rgba(0,0,0,.85),
+    inset 0 -1px 0 rgba(255,255,255,.06),
+    0 1px 0 rgba(255,255,255,.05);
+}
+#ekranGeri .mkDisler{display:flex;align-items:flex-end;gap:2px;height:18px}
+#ekranGeri .mkDis{
+  flex:1 1 0;min-width:0;height:100%;border-radius:2px;
+  transform-origin:50% 100%;transform:scaleY(.5);opacity:.7;
+  background:linear-gradient(180deg,#26364a,#141e29);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+#ekranGeri .mkDis.mkYandi{
+  transform:scaleY(1);opacity:1;
+  background:linear-gradient(180deg,#cfe8ff,var(--tVurgu) 52%,#3f6b96);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+}
+/* kaskad SADECE açılış töreninde çalışır; tören bitince .mkKurulum kalkar ve
+   dişin dinlenme hâli yukarıdaki normal bildirimlere döner — animasyon
+   duraklatılsa (arka plan sekme) veya kapatılsa (az hareket) bile diş DOĞRU görünür. */
+#ekranGeri .mkDisler.mkKurulum .mkDis.mkYandi{
+  animation:mkDisYan 440ms cubic-bezier(.2,.9,.25,1) both;
+  animation-delay:calc(var(--g,0) * 38ms);
+}
+@keyframes mkDisYan{from{opacity:.1;transform:scaleY(.45)}to{opacity:1;transform:scaleY(1)}}
+#ekranGeri .mkDis.mkSimdi{
+  transform:scaleY(1);opacity:1;
+  background:linear-gradient(180deg,#ffffff,#cfe8ff 55%,var(--tVurgu));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+  animation:mkDisNabiz 2.2s ease-in-out infinite;
+}
+@keyframes mkDisNabiz{0%,100%{opacity:.62;transform:scaleY(.86)}50%{opacity:1;transform:scaleY(1)}}
+
+/* --- not plakası: günün satırı (gerçek buton, klavye hedefi) --- */
+#ekranGeri .mkNotPlaka{
+  position:relative;overflow:hidden;isolation:isolate;
+  display:block;width:100%;margin:18px auto 0;
+  padding:16px 16px 14px;
+  appearance:none;-webkit-appearance:none;cursor:pointer;text-align:center;
+  color:inherit;font:inherit;
+  border:1px solid #2b3c50;border-radius:14px;
+  background:linear-gradient(180deg,#22313f 0%,#18222e 60%,#111a24 100%);
+  box-shadow:inset 0 1px 0 var(--mkKabart),inset 0 -14px 26px -18px rgba(0,0,0,.9),0 14px 30px -22px #000;
+  -webkit-tap-highlight-color:transparent;
+}
+#ekranGeri .mkNotPlaka:focus-visible{outline:2px solid var(--tVurgu);outline-offset:4px;border-radius:16px}
+#ekranGeri .mkNotMentese{
+  position:absolute;left:14%;right:14%;top:0;height:2px;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.85) 0 1px,rgba(255,255,255,.14) 1px 2px);
+}
+#ekranGeri .mkNotSatir{
+  position:relative;z-index:2;display:block;min-height:3.4em;
+  font-size:clamp(14px,3.8vw,16.5px);font-weight:400;line-height:1.7;
+  color:#d8e6f4;
+  transition:opacity 240ms ease,transform 240ms ease;
+}
+#ekranGeri .mkNotSatir.mkCikis{opacity:0;transform:translate3d(0,-6px,0)}
+#ekranGeri .mkNotIpucu{
+  position:relative;z-index:2;display:block;margin-top:10px;
+  font-size:8px;font-weight:700;letter-spacing:.26em;text-indent:.26em;
+  text-transform:uppercase;color:#6f849c;opacity:.72;
+  transition:color 900ms linear,opacity 200ms linear;
+}
+#ekranGeri .mkNotPlaka:hover .mkNotIpucu,
+#ekranGeri .mkNotPlaka:focus-visible .mkNotIpucu{opacity:1;color:var(--tVurgu)}
+
+/* --- kademeli giriş --- */
+@keyframes mkGir{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+#ekranGeri.giris .mkUstPlaka{animation:mkGir 520ms 30ms cubic-bezier(.22,.8,.3,1) both}
+#ekranGeri.giris .mkTezgah{animation:mkGir 600ms 140ms cubic-bezier(.22,.8,.3,1) both}
+#ekranGeri.giris .mkMahfaza{animation:mkGir 600ms 250ms cubic-bezier(.22,.8,.3,1) both}
+#ekranGeri.giris .mkSerit{animation:mkGir 600ms 360ms cubic-bezier(.22,.8,.3,1) both}
+#ekranGeri.giris .mkNotPlaka{animation:mkGir 600ms 450ms cubic-bezier(.22,.8,.3,1) both}
+
+/* --- kısa ekranlar: üç kademe, her şey tek ekranda kalsın --- */
+@media (max-height:790px){
+  #ekranGeri{--mkBoy:clamp(198px,52vw,248px);--sayG:clamp(28px,7.4vw,38px);--sayY:clamp(38px,10.4vw,50px)}
+  #ekranGeri .mkUstPlaka{margin-bottom:13px;padding:11px 18px 13px}
+  #ekranGeri .mkMahfaza{margin-top:12px}
+  #ekranGeri .mkSerit{margin-top:13px}
+  #ekranGeri .mkNotPlaka{margin-top:13px;padding:13px 14px 12px}
+  #ekranGeri .mkAlt{font-size:13px;margin-top:8px}
+}
+@media (max-height:710px){
+  #ekranGeri{--mkBoy:clamp(174px,46vw,208px);--sayG:clamp(26px,6.9vw,35px);--sayY:clamp(36px,9.6vw,46px)}
+  #ekranGeri .mkBaslik{font-size:clamp(18px,5vw,23px)}
+  #ekranGeri .mkAlt{font-size:12.5px;margin-top:6px;line-height:1.52}
+  #ekranGeri .mkUstPlaka{margin-bottom:10px;padding:10px 16px 11px}
+  #ekranGeri .mkMahfaza{margin-top:9px}
+  #ekranGeri .mkSerit{margin-top:10px}
+  #ekranGeri .mkNotPlaka{margin-top:10px;padding:11px 12px 10px}
+  #ekranGeri .mkNotSatir{min-height:1.65em;font-size:13px;line-height:1.6}
+  #ekranGeri .mkNotIpucu{margin-top:6px}
+  #ekranGeri .mkDisler{height:15px}
+}
+@media (max-height:615px){
+  #ekranGeri{--mkBoy:clamp(152px,40vw,182px);--sayG:clamp(25px,6.6vw,32px);--sayY:clamp(34px,9vw,42px)}
+  #ekranGeri .mkBaslik{font-size:clamp(17px,4.7vw,21px)}
+  #ekranGeri .mkUstEtiket{margin-bottom:7px}
+  #ekranGeri .mkUstPlaka{margin-bottom:8px;padding:9px 14px 10px}
+  #ekranGeri .mkSerit{margin-top:8px}
+  #ekranGeri .mkNotPlaka{margin-top:8px;padding:9px 10px 9px}
+  #ekranGeri .mkNotSatir{font-size:12.5px}
+  #ekranGeri .mkDisler{height:13px}
+}
+/* --- geniş ekran --- */
+@media (min-width:720px) and (min-height:920px){
+  #ekranGeri{--mkBoy:330px;--sayG:46px;--sayY:64px}
+  #ekranGeri .orta{max-width:474px}
+  #ekranGeri .mkBaslik{font-size:29px}
+  #ekranGeri .mkAlt{font-size:14.5px}
+}
+
+/* --- az hareket: sadeleşir, KIRILMAZ.
+   Not: dosyanın sonundaki global "*{animation-duration:.001ms !important}" kuralı
+   sonsuz/alternate animasyonları rastgele bir karede dondurabildiği ve
+   animation-delay'i sıfırlamadığı için burada animasyonlar açıkça ve !important ile
+   kapatılıyor, gecikmeler sıfırlanıyor. --- */
+@media (prefers-reduced-motion:reduce){
+  #ekranGeri .mkDisli,
+  #ekranGeri .mkBoncuk i,
+  #ekranGeri .mkGunRakam.mkTik,
+  #ekranGeri .mkMandal.mkTikla,
+  #ekranGeri .mkDisler.mkKurulum .mkDis.mkYandi,
+  #ekranGeri .mkDis.mkSimdi,
+  #ekranGeri.ekran.giris,
+  #ekranGeri.giris .mkUstPlaka,
+  #ekranGeri.giris .mkTezgah,
+  #ekranGeri.giris .mkMahfaza,
+  #ekranGeri.giris .mkSerit,
+  #ekranGeri.giris .mkNotPlaka{
+    animation:none !important;
+    animation-delay:0ms !important;
+    opacity:1 !important;
+    transform:none !important;
+  }
+  /* transform'u korunması gerekenler ayrı ele alınır */
+  #ekranGeri .mkDis.mkYandi,
+  #ekranGeri .mkDis.mkSimdi{transform:scaleY(1) !important;opacity:1 !important}
+  #ekranGeri .mkMandalYuva{transform:translateX(-50%) !important}
+  #ekranGeri .mkHale{animation:none !important;animation-delay:0ms !important;opacity:var(--tHaleOp) !important}
+  #ekranGeri .mkLamba{animation:none !important;animation-delay:0ms !important;opacity:.9 !important;transform:none !important}
+  #ekranGeri .mkGunRakam::after{display:none !important}
+  #ekranGeri .mkUstPlaka::after,
+  #ekranGeri .mkKadran::after,
+  #ekranGeri .mkMahfaza::after{display:none !important}
+  #ekranGeri .mkKanat{display:none !important}
+  #ekranGeri .mkHalkaSvg{transition:none !important;will-change:auto}
+  #ekranGeri .mkYay,#ekranGeri .mkYay.mkAkis,
+  #ekranGeri .mkBoncuk,#ekranGeri .mkBoncuk.mkAkis{transition:none !important;will-change:auto}
+  #ekranGeri .mkIkiNokta i{opacity:.8 !important;transition:none !important}
+  #ekranGeri .mkNotSatir{transition:none !important}
+  #ekranGeri .mkNotSatir.mkCikis{opacity:1 !important;transform:none !important}
+}
+
+/* --- SARI/ALTIN VURGU -------------------------------------------------
+   Lacivert çeliğin içinden geçen tek sıcak hat: gösterge lambası (filament),
+   kombinasyon halkasının kazınmış rakamları (pirinç), "şu an buradayız"
+   boncuğu, bugünün dişi ve künye plakası. Yoğunluğu --tAltin ile ton
+   merdivenine bağlı: uzakta soluk pirinç, finalde parlak sarı.
+   Tamamen maviye dönmek istersen bu bloğu sil, altı boş kalmaz. */
+#ekranGeri .mkLamba{
+  background:var(--tAltin);
+  box-shadow:0 0 9px var(--tAltin),0 0 22px var(--tAltinKor),inset 0 -1px 1px rgba(0,0,0,.45);
+}
+#ekranGeri .mkCentikSayi{
+  fill:var(--tAltin);
+  paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:2.2;
+}
+#ekranGeri .mkBoncuk i{
+  background:radial-gradient(circle at 38% 32%,#fffdf3,#ffe9a8 42%,var(--tAltin) 100%);
+  box-shadow:0 0 0 2px var(--tAltinKor),0 0 13px 3px var(--tAltinKor);
+}
+#ekranGeri .mkDis.mkSimdi{
+  background:linear-gradient(180deg,#fffaea,#ffe6a0 55%,var(--tAltin));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 8px var(--tAltinKor);
+}
+#ekranGeri .mkMikro.mkSag{color:var(--tAltin);opacity:.9}
+
+/* --- not satırı daktilo imleci --- */
+#ekranGeri .mkImlec{
+  display:inline-block;width:2px;height:1.05em;vertical-align:-.16em;
+  margin-left:2px;background:var(--tAltin);
+  animation:mkImlecYanip 1s steps(2) infinite;
+}
+@keyframes mkImlecYanip{0%,50%{opacity:1}51%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  #ekranGeri .mkImlec{animation:none !important;opacity:1}
+}
 
 /* ---------- 2. açılış ---------- */
 #ekranButon .ustmetin{font-size:13px;letter-spacing:.24em;color:var(--soluk);margin-bottom:26px}
@@ -491,16 +1127,107 @@ button,input{font-family:inherit;color:inherit}
 }
 </style>
 
-<div id="ekranGeri" class="ekran">
+<div id="ekranGeri" class="ekran" data-ton="uzak">
+  <span class="mkHale" aria-hidden="true"></span>
+
   <div class="orta">
-    <h1 class="baslik" id="geriBaslik"></h1>
-    <p class="altmetin" id="geriAlt"></p>
-    <div class="kadranlar metal">
-      <div class="kadran"><span class="rakam" id="kGun">--</span><span class="etiket" id="eGun"></span></div>
-      <div class="kadran"><span class="rakam" id="kSaat">--</span><span class="etiket" id="eSaat"></span></div>
-      <div class="kadran"><span class="rakam" id="kDakika">--</span><span class="etiket" id="eDakika"></span></div>
-      <div class="kadran"><span class="rakam" id="kSaniye">--</span><span class="etiket" id="eSaniye"></span></div>
+
+    <div class="mkUstPlaka">
+      <span class="mkVidalar" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <p class="mkUstEtiket" id="mkUstEtiket">
+        <span class="mkLamba" aria-hidden="true"></span>
+        <span id="mkUstEtiketMetin"></span>
+      </p>
+      <h1 class="mkBaslik" id="geriBaslik"></h1>
+      <p class="mkAlt" id="geriAlt"></p>
     </div>
+
+    <div class="mkMekanizma" id="mkMekanizma" role="timer">
+
+      <div class="mkTezgah">
+        <svg class="mkDisli mkD1" id="mkD1" viewBox="0 0 100 100" aria-hidden="true" focusable="false"></svg>
+        <svg class="mkDisli mkD2" id="mkD2" viewBox="0 0 100 100" aria-hidden="true" focusable="false"></svg>
+
+        <div class="mkKadran">
+          <svg class="mkArkSvg" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="mkYayBoya" gradientUnits="userSpaceOnUse" x1="36" y1="60" x2="204" y2="180">
+                <stop offset="0" stop-color="#4a7cae"/>
+                <stop offset=".55" stop-color="#7fb0dc"/>
+                <stop offset="1" stop-color="#dcefff"/>
+              </linearGradient>
+            </defs>
+            <circle class="mkBezelDis" cx="120" cy="120" r="118.6"/>
+            <circle class="mkBezelIc"  cx="120" cy="120" r="112"/>
+            <g id="mkYayGrup">
+              <circle class="mkYayOluk" cx="120" cy="120" r="84"/>
+              <circle class="mkYay" id="mkYay" cx="120" cy="120" r="84" transform="rotate(-90 120 120)"/>
+            </g>
+            <circle class="mkOlukIc" cx="120" cy="120" r="72"/>
+          </svg>
+
+          <svg class="mkHalkaSvg" id="mkHalka" viewBox="0 0 240 240" aria-hidden="true" focusable="false"></svg>
+
+          <span class="mkBoncukKafes" id="mkBoncukKafes" aria-hidden="true">
+            <span class="mkBoncuk" id="mkBoncuk"><i></i></span>
+          </span>
+
+          <div class="mkGobek" aria-hidden="true">
+            <span class="mkGunRakam" id="kGun">--</span>
+            <span class="mkGunEtiket" id="eGun"></span>
+            <span class="mkYuzdeOluk" id="mkYuzdeOluk"></span>
+            <span class="mkYuzde" id="mkYuzde"></span>
+          </div>
+        </div>
+
+        <span class="mkMandalYuva" aria-hidden="true">
+          <svg class="mkMandal" id="mkMandal" viewBox="0 0 44 52" focusable="false">
+            <circle class="mkPim" cx="22" cy="9" r="6.4"/>
+            <circle class="mkPimIc" cx="22" cy="9" r="2.1"/>
+            <path class="mkKol" d="M16.4 8 H27.6 L24.6 40.5 L22 48 L19.4 40.5 Z"/>
+            <path class="mkKolIsik" d="M22 10.5 L22 45"/>
+          </svg>
+        </span>
+      </div>
+
+      <div class="mkMahfaza" id="mkMahfaza" aria-hidden="true">
+        <span class="mkVidalar"><i></i><i></i><i></i><i></i></span>
+        <div class="mkGrup">
+          <div class="mkFlaplar" id="kSaat"></div>
+          <span class="mkEtiketMini" id="eSaat"></span>
+        </div>
+        <span class="mkIkiNokta"><i></i><i></i></span>
+        <div class="mkGrup">
+          <div class="mkFlaplar" id="kDakika"></div>
+          <span class="mkEtiketMini" id="eDakika"></span>
+        </div>
+        <span class="mkIkiNokta"><i></i><i></i></span>
+        <div class="mkGrup">
+          <div class="mkFlaplar" id="kSaniye"></div>
+          <span class="mkEtiketMini" id="eSaniye"></span>
+        </div>
+      </div>
+
+      <span class="mkGizli" id="mkErisim"></span>
+    </div>
+
+    <div class="mkSerit" id="mkSerit">
+      <div class="mkSeritUst" id="mkSeritUst">
+        <span class="mkMikro" id="mkIlerlemeEtiket"></span>
+        <span class="mkMikro mkSag" id="mkKunye"></span>
+      </div>
+      <div class="mkRay">
+        <div class="mkDisler" id="mkDisler" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <button class="mkNotPlaka" id="mkNotBtn" type="button">
+      <span class="mkVidalar" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="mkNotMentese" aria-hidden="true"></span>
+      <span class="mkNotSatir" id="mkNotSatir"></span>
+      <span class="mkNotIpucu" id="mkNotIpucu"></span>
+    </button>
+
   </div>
 </div>
 
@@ -749,23 +1476,533 @@ button,input{font-family:inherit;color:inherit}
     im.src = a.resim;
   });
 
-  /* ---------- geri sayım ---------- */
+  /* ---------- geri sayım: CANLI MEKANİZMA ---------- */
   var hedef = new Date(CONFIG.hedefTarih).getTime();
   if (isNaN(hedef)) hedef = 0;
   var sayacId = null;
   var sonDegerler = {};
 
-  function ikiHane(n){ return (n < 10 ? "0" : "") + n; }
-  function kadranYaz(id, deger){
-    if (sonDegerler[id] === deger) return;
-    sonDegerler[id] = deger;
-    var el = $(id);
-    el.textContent = deger;
-    if (azHareket) return;
-    el.classList.remove("tik");
-    void el.offsetWidth;
-    el.classList.add("tik");
+  var MKNS   = "http://www.w3.org/2000/svg";
+  var MK_GUN = 86400000;
+
+  /* Ton merdiveni: KALAN süre eşikleri, küçükten büyüğe. İlk eşleşen kazanır,
+     hiçbiri eşleşmezse "uzak". 19 günlük pencerede kademeler şöyle düşüyor:
+     gün 0-3 uzak, 4-7 orta, 8-12 yakin, 13-17 cokyakin, 18 son, son 6 saat final.
+     Toplam 5 attribute yazımı, SIFIR animasyon maliyeti. */
+  var MK_TONLAR = [
+    { ad:"final",    sinir:      21600000 },   /* < 6 saat  */
+    { ad:"son",      sinir:  2 * MK_GUN   },   /* < 2 gün   */
+    { ad:"cokyakin", sinir:  7 * MK_GUN   },   /* < 7 gün   */
+    { ad:"yakin",    sinir: 12 * MK_GUN   },   /* < 12 gün  */
+    { ad:"orta",     sinir: 16 * MK_GUN   }    /* < 16 gün  */
+  ];
+
+  var mkKuruldu = false, mkAcildi = false;
+  var mkEkranEl = null, mkHalkaEl = null, mkMandalEl = null, mkMahfazaEl = null;
+  var mkGunEl = null, mkYuzdeEl = null, mkErisimEl = null;
+  var mkYayEl = null, mkBoncukEl = null, mkDislerEl = null;
+  var mkYayCevre = 0, mkYolAktif = false, mkDisSayisi = 0;
+  var mkHalkaAci = 0;
+  var mkSonAdim = -1, mkSonYuzde = "", mkSonDis = -1, mkSonDk = null, mkSonTon = "";
+  var mkAkisZaman = null, mkSatirZaman = null;
+  var mkSatirlar = [], mkSatirKaydir = 0, mkSatirSon = -1, mkSatirTiklanir = false;
+
+  /* İlerlemenin 0 noktası: CONFIG'e ELLE yazılan SABİT tarih (linki paylaştığın gün).
+     Geçersizse veya hedeften sonraysa yay/boncuk/yüzde/şerit tamamen gizlenir;
+     sayaç yine kusursuz çalışır. localStorage'a hiçbir şey yazılmaz. */
+  var mkBaslangic = CONFIG.bekleyisBaslangici
+        ? new Date(CONFIG.bekleyisBaslangici).getTime() : NaN;
+
+  /* --- TEK zorlanmış senkron layout için kuyruk ---
+     Sınıf KALDIRMA işlemleri hazırlık aşamasında (kadranYaz içinde) yapılır,
+     sınıf EKLEME işlemleri mkKuyrukIsle() içindeki tek reflow'dan SONRA.
+     Böylece bir saniyede — dakika/saat dönümünde 2-6 flap devrilse bile —
+     en fazla BİR zorlanmış layout olur. */
+  var mkKuyrukFlap = [], mkKuyrukTik = false, mkKuyrukGun = false, mkKuyrukHalka = 0;
+
+  function mkYap(ad, oz){
+    var e = document.createElementNS(MKNS, ad), k;
+    for (k in oz){ if (Object.prototype.hasOwnProperty.call(oz, k)) e.setAttribute(k, oz[k]); }
+    return e;
   }
+
+  /* CONFIG metni boşsa öğeyi tamamen gizler (sessiz boşluk bırakmaz) */
+  function mkMetin(id, deger){
+    var el = $(id);
+    if (!el) return "";
+    var s = mt(deger == null ? "" : deger).replace(/^\s+|\s+$/g, "");
+    if (!s){ el.style.display = "none"; return ""; }
+    el.style.display = "";
+    el.textContent = s;
+    return s;
+  }
+
+  /* -- kombinasyon halkası: 60 çentik, her 5'te bir kazınmış rakam --
+     i numaralı çentik -i*6 derecede duruyor; halka 6*saniye kadar dönünce
+     mandalın altındaki (tepedeki) kazınmış rakam TAM OLARAK o anki saniyeye eşit olur. */
+  function mkHalkaCiz(svg){
+    var C = 120, par = document.createDocumentFragment(), i, buyuk, a, sn, cs, ri, x, y, t;
+    for (i = 0; i < 60; i++){
+      buyuk = (i % 5 === 0);
+      a  = -i * 6 * Math.PI / 180;
+      sn = Math.sin(a); cs = Math.cos(a);
+      ri = buyuk ? 103 : 110;
+      par.appendChild(mkYap("line", {
+        "class": buyuk ? "mkCentikB" : "mkCentikK",
+        x1: (C + ri  * sn).toFixed(2), y1: (C - ri  * cs).toFixed(2),
+        x2: (C + 117 * sn).toFixed(2), y2: (C - 117 * cs).toFixed(2)
+      }));
+      if (buyuk){
+        x = (C + 94 * sn).toFixed(2);
+        y = (C - 94 * cs).toFixed(2);
+        t = mkYap("text", {
+          "class": "mkCentikSayi", x: x, y: y,
+          "text-anchor": "middle", "dominant-baseline": "central",
+          transform: "rotate(" + (-i * 6) + " " + x + " " + y + ")"
+        });
+        t.appendChild(document.createTextNode(String(i)));
+        par.appendChild(t);
+      }
+    }
+    svg.appendChild(par);
+  }
+
+  /* -- dişli -- */
+  function mkDisliCiz(svg, dis, disR, kokR, delikR){
+    var C = 50, adim = Math.PI * 2 / dis, d = "", i, a;
+    function n(r, ang){
+      return (C + r * Math.sin(ang)).toFixed(2) + " " + (C - r * Math.cos(ang)).toFixed(2);
+    }
+    for (i = 0; i < dis; i++){
+      a = i * adim;
+      d += (i === 0 ? "M" : "L") + n(kokR, a - adim * 0.30)
+         + "L" + n(disR, a - adim * 0.15)
+         + "L" + n(disR, a + adim * 0.15)
+         + "L" + n(kokR, a + adim * 0.30);
+    }
+    svg.appendChild(mkYap("path",   { "class":"mkDisliGovde", d: d + "Z" }));
+    svg.appendChild(mkYap("circle", { "class":"mkDisliGobek", cx:C, cy:C, r:delikR + 7 }));
+    svg.appendChild(mkYap("circle", { "class":"mkDisliDelik", cx:C, cy:C, r:delikR }));
+  }
+
+  /* -- SPLIT-FLAP (yalnız saat/dakika/saniye; hep 2 hane, hiç yeniden kurulmaz) -- */
+  var MK_FLAP_IC =
+      '<span class="mkPanel mkPUst"><span class="mkIc">0</span></span>' +
+      '<span class="mkPanel mkPAlt"><span class="mkIc">0</span></span>' +
+      '<span class="mkKanat mkKUst"><span class="mkIc">0</span></span>' +
+      '<span class="mkKanat mkKAlt"><span class="mkIc">0</span></span>';
+
+  function mkFlapKur(kap){
+    if (!kap) return;
+    /* NOT: fl CANLI bir HTMLCollection'dır (getElementsByClassName).
+       querySelectorAll'a çevirmeyin — innerHTML sonrası sessizce bozulur. */
+    kap.innerHTML = '<span class="mkFlap">' + MK_FLAP_IC + '</span>' +
+                    '<span class="mkFlap">' + MK_FLAP_IC + '</span>';
+    var fl = kap.getElementsByClassName("mkFlap"), i;
+    for (i = 0; i < fl.length; i++) mkFlapBagla(fl[i]);
+  }
+
+  function mkFlapBagla(f){
+    f._mk = {
+      u:  f.querySelector(".mkPUst > .mkIc"),
+      a:  f.querySelector(".mkPAlt > .mkIc"),
+      ku: f.querySelector(".mkKUst > .mkIc"),
+      ka: f.querySelector(".mkKAlt > .mkIc"),
+      d:  "0", z: null
+    };
+    /* TOPARLAMA 1/3: animasyon normal bittiğinde */
+    f.querySelector(".mkKAlt").addEventListener("animationend", function(){ mkFlapTopla(f); });
+  }
+
+  /* devrilmeyi kapat: alt yarımı güncel değere sabitle */
+  function mkFlapTopla(f){
+    var m = f._mk;
+    if (!m) return;
+    if (m.z){ clearTimeout(m.z); m.z = null; }
+    if (!f.classList.contains("mkCevir")) return;
+    f.classList.remove("mkCevir");
+    m.a.textContent = m.d;
+  }
+
+  /* TOPARLAMA 3/3: sekmeden dönüşte TÜM flap'leri uzlaştır */
+  function mkTumFlapTopla(){
+    var kaplar = ["kSaat","kDakika","kSaniye"], i, j, kap, fl;
+    for (i = 0; i < kaplar.length; i++){
+      kap = $(kaplar[i]);
+      if (!kap) continue;
+      fl = kap.getElementsByClassName("mkFlap");
+      for (j = 0; j < fl.length; j++) mkFlapTopla(fl[j]);
+    }
+  }
+
+  function mkFlapCevir(f, ch, hemen){
+    var m = f._mk;
+    if (!m) return;
+    mkFlapTopla(f);
+    if (hemen || azHareket){
+      m.d = ch;
+      m.u.textContent = ch; m.a.textContent = ch;
+      m.ku.textContent = ch; m.ka.textContent = ch;
+      return;
+    }
+    if (m.d === ch) return;
+    m.ku.textContent = m.d;   /* devrilen üst yarım = eski rakam */
+    m.a.textContent  = m.d;   /* sabit  alt  yarım = eski rakam */
+    m.u.textContent  = ch;    /* sabit  üst  yarım = yeni rakam */
+    m.ka.textContent = ch;    /* devrilen alt yarım = yeni rakam */
+    m.d = ch;
+    mkKuyrukFlap.push(f);     /* sınıf, tek reflow'dan sonra eklenecek */
+  }
+
+  function mkGrupYaz(id, deger, hemen){
+    var kap = $(id);
+    if (!kap) return;
+    var fl = kap.getElementsByClassName("mkFlap"), n = fl.length, s = String(deger), i;
+    while (s.length < n) s = "0" + s;
+    if (s.length > n) s = s.slice(s.length - n);
+    for (i = 0; i < n; i++) mkFlapCevir(fl[i], s.charAt(i), hemen);
+  }
+
+  /* -- kombinasyon halkası: geri sayımda saniyede -6° kademe -- */
+  function mkHalkaKuyruk(sn, hemen){
+    if (!mkHalkaEl) return;
+    if (hemen){
+      mkHalkaAci = 6 * sn;
+      mkHalkaEl.style.transition = "none";
+      mkHalkaEl.style.transform  = "rotate(" + mkHalkaAci + "deg)";
+      mkKuyrukHalka = 2;                       /* reflow sonrası geçişi geri aç */
+      return;
+    }
+    if (azHareket) return;
+    mkHalkaAci -= 6;
+    if (mkHalkaAci < -36000){                  /* matris hassasiyeti: 360'ın katına sar */
+      mkHalkaAci = mkHalkaAci % 360;
+      mkHalkaEl.style.transition = "none";
+      mkHalkaEl.style.transform  = "rotate(" + mkHalkaAci + "deg)";
+      mkKuyrukHalka = 2;
+      return;
+    }
+    mkKuyrukHalka = 1;                         /* reflow sonrası geçişli transform */
+  }
+
+  /* -- TEK zorlanmış layout: tüm animasyon yeniden başlatmaları burada -- */
+  function mkKuyrukIsle(){
+    if (!mkKuyrukFlap.length && !mkKuyrukTik && !mkKuyrukGun && !mkKuyrukHalka) return;
+    void document.body.offsetHeight;            /* saniyede EN FAZLA bir kez */
+    var i;
+    for (i = 0; i < mkKuyrukFlap.length; i++){
+      (function(f){
+        f.classList.add("mkCevir");
+        /* TOPARLAMA 2/3: sekme arka planda animasyon durursa güvenlik zamanlayıcısı */
+        f._mk.z = setTimeout(function(){ f._mk.z = null; mkFlapTopla(f); }, 520);
+      })(mkKuyrukFlap[i]);
+    }
+    mkKuyrukFlap.length = 0;
+    if (mkKuyrukGun){
+      if (mkGunEl) mkGunEl.classList.add("mkTik");
+      mkKuyrukGun = false;
+    }
+    if (mkKuyrukTik){
+      if (mkMandalEl) mkMandalEl.classList.add("mkTikla");
+      if (mkMahfazaEl) mkMahfazaEl.classList.toggle("mkVurus");
+      mkKuyrukTik = false;
+    }
+    if (mkKuyrukHalka === 1){
+      mkHalkaEl.style.transform = "rotate(" + mkHalkaAci + "deg)";
+    } else if (mkKuyrukHalka === 2){
+      mkHalkaEl.style.transition = "";
+    }
+    mkKuyrukHalka = 0;
+  }
+
+  /* -- ton merdiveni -- */
+  function mkTonYaz(fark){
+    var ad = "uzak", i;
+    for (i = 0; i < MK_TONLAR.length; i++){
+      if (fark < MK_TONLAR[i].sinir){ ad = MK_TONLAR[i].ad; break; }
+    }
+    if (ad === mkSonTon) return;
+    mkSonTon = ad;
+    if (mkEkranEl) mkEkranEl.setAttribute("data-ton", ad);
+    if ((ad === "final" || ad === "son") && CONFIG.bekleyisYakinAltMetni && $("geriAlt")){
+      $("geriAlt").textContent = mt(CONFIG.bekleyisYakinAltMetni);
+    }
+  }
+
+  /* -- yüzde okuması: bir ondalık, tabular-nums, GÖMÜLÜ Intl (dış bağımlılık değil) -- */
+  function mkYuzdeYaz(p){
+    if (!mkYuzdeEl) return;
+    var s;
+    try{
+      s = new Intl.NumberFormat("tr-TR", {
+        style:"percent", minimumFractionDigits:1, maximumFractionDigits:1
+      }).format(p);
+    }catch(e){
+      s = "%" + (p * 100).toFixed(1).replace(".", ",");
+    }
+    if (s === mkSonYuzde) return;
+    mkSonYuzde = s;
+    mkYuzdeEl.textContent = s;
+  }
+
+  /* -- gün başına bir diş: yalnız gün değişince DOM'a dokunur -- */
+  function mkDisYaz(dolu){
+    if (dolu === mkSonDis || !mkDislerEl) return;
+    mkSonDis = dolu;
+    var c = mkDislerEl.children, i, s;
+    for (i = 0; i < c.length; i++){
+      s = i < dolu ? "mkDis mkYandi" : (i === dolu ? "mkDis mkSimdi" : "mkDis");
+      if (c[i].className !== s) c[i].className = s;
+    }
+    mkSatirYaz(true);                          /* yeni gün → günün satırı da yenilenir */
+  }
+
+  /* -- KORUMALI yol yazımı: değer görünür biçimde değişmedikçe DOM'a hiç dokunmaz.
+        Yay saniyede %0,006 ilerlediği için 250ms'lik yazımların ~3/4'ü boşa gidiyordu. -- */
+  function mkYolYaz(fark){
+    if (!mkYolAktif) return;
+    var toplam = hedef - mkBaslangic;
+    var p = 1 - (fark / toplam);
+    if (!(p > 0)) p = 0; else if (p > 1) p = 1;
+    var adim = Math.round(p * 4000);
+    if (adim === mkSonAdim) return;
+    mkSonAdim = adim;
+    mkYayEl.style.strokeDashoffset = (mkYayCevre * (1 - p)).toFixed(2);
+    if (mkBoncukEl) mkBoncukEl.style.transform = "rotate(" + (p * 360).toFixed(3) + "deg)";
+    mkYuzdeYaz(p);
+    mkDisYaz(Math.max(0, Math.min(mkDisSayisi - 1, Math.floor(p * mkDisSayisi))));
+  }
+
+  function mkAkisAc(){
+    if (azHareket) return;
+    if (mkYayEl) mkYayEl.classList.add("mkAkis");
+    if (mkBoncukEl) mkBoncukEl.classList.add("mkAkis");
+  }
+  function mkAkisKapa(){
+    if (mkYayEl) mkYayEl.classList.remove("mkAkis");
+    if (mkBoncukEl) mkBoncukEl.classList.remove("mkAkis");
+  }
+
+  /* -- ekran okuyucu: saniyede dört rakam DEĞİL, DAKİKADA BİR tam Türkçe cümle -- */
+  function mkErisimYaz(sn){
+    if (!mkErisimEl) return;
+    var dk = Math.floor(sn / 60);
+    if (dk === mkSonDk) return;
+    mkSonDk = dk;
+    var kalip = mt(CONFIG.erisimMetni || "");
+    if (!kalip) return;
+    mkErisimEl.textContent = kalip
+      .replace("{gun}",    String(Math.floor(sn / 86400)))
+      .replace("{saat}",   String(Math.floor(sn / 3600) % 24))
+      .replace("{dakika}", String(Math.floor(sn / 60) % 60));
+  }
+
+  /* -- günün satırı: gün indeksinden DETERMİNİSTİK, gün içinde sabit, yarın yeni.
+        Dokunmayla sıradakine bakılır. YENİ localStorage anahtarı YOK — bu yüzden
+        ?reset=1 / temizle() sıralaması tuzağı hiç oluşmuyor. -- */
+  function mkGunIndeksi(){
+    if (isNaN(mkBaslangic)) return 0;
+    var g = Math.floor((Date.now() - mkBaslangic) / MK_GUN);
+    return g < 0 ? 0 : g;
+  }
+  /* -- not satırı daktilosu: harf harf yazar. Bu eleman glow taşımadığı için
+        (.mkNotSatir yalnız düz color) her harf sadece küçük bir metin boyaması;
+        açılışta ve dokunuşta bir kez çalışıp durur, sürekli animasyon değil. -- */
+  var mkYazZaman = null;
+  function mkDaktiloDurdur(){
+    if (mkYazZaman){ clearTimeout(mkYazZaman); mkYazZaman = null; }
+  }
+  function mkDaktilo(el, metin, gecikme){
+    mkDaktiloDurdur();
+    var hiz = CONFIG.daktiloHizi;
+    if (azHareket || !(hiz > 0)){ el.textContent = metin; return; }
+    el.textContent = "";
+    var imlec = document.createElement("span");
+    imlec.className = "mkImlec";
+    var i = 0;
+    function bas(){
+      if (i >= metin.length){
+        mkYazZaman = null;
+        if (imlec.parentNode) imlec.parentNode.removeChild(imlec);
+        return;
+      }
+      i++;
+      el.textContent = metin.slice(0, i);
+      el.appendChild(imlec);
+      var ch = metin.charAt(i - 1), h = hiz;
+      if (".!?:".indexOf(ch) >= 0) h = hiz * 7;
+      else if (",;".indexOf(ch) >= 0) h = hiz * 4;
+      mkYazZaman = setTimeout(bas, h);
+    }
+    el.appendChild(imlec);
+    mkYazZaman = setTimeout(bas, gecikme > 0 ? gecikme : 0);
+  }
+
+  function mkSatirYaz(gecisli, gecikme){
+    var el = $("mkNotSatir");
+    if (!el || !mkSatirlar.length) return;
+    var i = (mkGunIndeksi() + mkSatirKaydir) % mkSatirlar.length;
+    if (i === mkSatirSon) return;
+    mkSatirSon = i;
+    if (mkSatirZaman){ clearTimeout(mkSatirZaman); mkSatirZaman = null; }
+    if (!gecisli || azHareket){
+      el.classList.remove("mkCikis");
+      mkDaktilo(el, mkSatirlar[i], gecikme);
+      return;
+    }
+    el.classList.add("mkCikis");
+    mkSatirZaman = setTimeout(function(){
+      mkSatirZaman = null;
+      el.classList.remove("mkCikis");
+      mkDaktilo(el, mkSatirlar[i], 0);
+    }, 240);
+  }
+  function mkSatirIlerle(){
+    if (!mkSatirTiklanir) return;
+    mkSatirKaydir = (mkSatirKaydir + 1) % mkSatirlar.length;
+    mkSatirYaz(true);
+  }
+
+  function mkNotKur(){
+    var btn = $("mkNotBtn");
+    if (!btn) return;
+    mkSatirlar = (CONFIG.bekleyisSatirlari || []).map(function(s){
+      return mt(s).replace(/^\s+|\s+$/g, "");
+    }).filter(function(s){ return !!s; });
+    if (!mkSatirlar.length){ btn.style.display = "none"; return; }
+    mkSatirTiklanir = mkSatirlar.length > 1;
+    if (mkSatirTiklanir){
+      mkMetin("mkNotIpucu", CONFIG.bekleyisSatirIpucu);
+      var etiket = mt(CONFIG.bekleyisSatirButonEtiketi || "");
+      if (etiket) btn.setAttribute("aria-label", etiket);
+      btn.addEventListener("click", mkSatirIlerle);
+    } else {
+      if ($("mkNotIpucu")) $("mkNotIpucu").style.display = "none";
+      btn.setAttribute("aria-disabled", "true");
+    }
+    mkSatirYaz(false, 620);
+  }
+
+  function mkYolKur(){
+    mkYolAktif = !!(mkYayEl && hedef > 0 && !isNaN(mkBaslangic) && mkBaslangic < hedef);
+    if (mkYayEl){
+      mkYayCevre = 2 * Math.PI * parseFloat(mkYayEl.getAttribute("r"));
+      mkYayEl.style.strokeDasharray  = mkYayCevre.toFixed(2);
+      mkYayEl.style.strokeDashoffset = mkYayCevre.toFixed(2);
+    }
+    if (!mkYolAktif){
+      if ($("mkYayGrup"))     $("mkYayGrup").style.display = "none";
+      if ($("mkBoncukKafes")) $("mkBoncukKafes").style.display = "none";
+      if ($("mkYuzdeOluk"))   $("mkYuzdeOluk").style.display = "none";
+      if (mkYuzdeEl)          mkYuzdeEl.style.display = "none";
+      if ($("mkSerit"))       $("mkSerit").style.display = "none";
+      return;
+    }
+    mkDisSayisi = Math.max(6, Math.min(40, Math.round((hedef - mkBaslangic) / MK_GUN)));
+    var h = "", i;
+    for (i = 0; i < mkDisSayisi; i++) h += '<i class="mkDis" style="--g:' + i + '"></i>';
+    if (mkDislerEl){
+      mkDislerEl.innerHTML = h;
+      if (!azHareket) mkDislerEl.classList.add("mkKurulum");
+    }
+  }
+
+  function mkMekanizmaKur(){
+    if (mkKuruldu) return;
+    mkKuruldu = true;
+    mkEkranEl   = $("ekranGeri");
+    mkHalkaEl   = $("mkHalka");
+    mkMandalEl  = $("mkMandal");
+    mkMahfazaEl = $("mkMahfaza");
+    mkGunEl     = $("kGun");
+    mkYuzdeEl   = $("mkYuzde");
+    mkErisimEl  = $("mkErisim");
+    mkYayEl     = $("mkYay");
+    mkBoncukEl  = $("mkBoncuk");
+    mkDislerEl  = $("mkDisler");
+
+    if (mkHalkaEl) mkHalkaCiz(mkHalkaEl);
+    var d = $("mkD1"); if (d) mkDisliCiz(d, 15, 48, 37.5, 8);
+    d = $("mkD2");     if (d) mkDisliCiz(d, 11, 48, 36,   8.5);
+
+    mkFlapKur($("kSaat"));
+    mkFlapKur($("kDakika"));
+    mkFlapKur($("kSaniye"));
+
+    /* yeni CONFIG metinleri — boş bırakılan her anahtar kendi öğesini GİZLER */
+    if (!mkMetin("mkUstEtiketMetin", CONFIG.bekleyisUstEtiketi) && $("mkUstEtiket")){
+      $("mkUstEtiket").style.display = "none";
+    }
+    var e1 = mkMetin("mkIlerlemeEtiket", CONFIG.bekleyisIlerlemeEtiketi);
+    var e2 = mkMetin("mkKunye",          CONFIG.mekanizmaKunyesi);
+    if (!e1 && !e2 && $("mkSeritUst")) $("mkSeritUst").style.display = "none";
+
+    var sayacEt = mt(CONFIG.bekleyisSayacEtiketi || CONFIG.bekleyisBasligi || "");
+    if (sayacEt && $("mkMekanizma")) $("mkMekanizma").setAttribute("aria-label", sayacEt);
+
+    mkYolKur();
+    mkNotKur();
+  }
+
+  /* -- açılış töreni: yay + boncuk + dişler her açılışta 0'dan bugüne akar -- */
+  function mkTorenBaslat(){
+    if (!mkYolAktif){ mkAcildi = true; return; }
+    if (azHareket){
+      mkAcildi = true;
+      mkYolYaz(hedef - Date.now());
+      if (mkDislerEl) mkDislerEl.classList.remove("mkKurulum");
+      return;
+    }
+    if (mkAkisZaman) clearTimeout(mkAkisZaman);
+    mkAkisZaman = setTimeout(function(){
+      mkAkisZaman = null;
+      mkAkisAc();
+      mkSonAdim = -1;                            /* tören: değeri zorla yeniden akıt */
+      mkYolYaz(hedef - Date.now());
+      mkAkisZaman = setTimeout(function(){
+        mkAkisZaman = null;
+        mkAkisKapa();                            /* geçiş kapanır: saniyede 4 kez büyük alan boyanmaz */
+        if (mkDislerEl) mkDislerEl.classList.remove("mkKurulum");
+        mkAcildi = true;
+      }, 1250 + mkDisSayisi * 38);
+    }, 90);
+  }
+
+  function ikiHane(n){ return (n < 10 ? "0" : "") + n; }
+
+  function kadranYaz(id, deger){
+    var eski = sonDegerler[id];
+    if (eski === deger) return;
+    var ilk = !(id in sonDegerler);
+    sonDegerler[id] = deger;
+    if (!mkKuruldu) mkMekanizmaKur();
+
+    if (id === "kGun"){
+      if (mkGunEl){
+        /* kazınmış, tabular-nums + min-width:2ch — 19'dan 9'a düşerken yerleşim kaymaz,
+           sıfır dolgusu da yapılmaz ("09" görünmez) */
+        mkGunEl.textContent = deger;
+        if (!azHareket && !ilk){
+          mkGunEl.classList.remove("mkTik");      /* KALDIRMA: reflow'dan ÖNCE */
+          mkKuyrukGun = true;
+        }
+      }
+      return;
+    }
+
+    mkGrupYaz(id, deger, ilk);                    /* split-flap: saat / dakika / saniye */
+
+    if (id === "kSaniye"){
+      var yeni = parseInt(deger, 10) || 0;
+      var tekAdim = !ilk && (((parseInt(eski, 10) || 0) - yeni + 60) % 60) === 1;
+      mkHalkaKuyruk(yeni, !tekAdim);               /* atlama varsa geçişsiz doğru açıya otur */
+      if (tekAdim && !azHareket){
+        if (mkMandalEl) mkMandalEl.classList.remove("mkTikla");
+        mkKuyrukTik = true;
+      }
+    }
+  }
+
   function geriSayimGuncelle(){
     var fark = hedef - Date.now();
     if (fark <= 0){ geriSayimBitir(); return; }
@@ -774,18 +2011,40 @@ button,input{font-family:inherit;color:inherit}
     kadranYaz("kSaat",   ikiHane(Math.floor(sn / 3600) % 24));
     kadranYaz("kDakika", ikiHane(Math.floor(sn / 60) % 60));
     kadranYaz("kSaniye", ikiHane(sn % 60));
+    mkKuyrukIsle();                               /* TEK zorlanmış layout + tüm hareket başlangıçları */
+    mkTonYaz(fark);
+    mkErisimYaz(sn);
+    if (mkAcildi) mkYolYaz(fark);
   }
+
   function geriSayimBitir(){
     if (sayacId){ clearInterval(sayacId); sayacId = null; }
+    if (mkAkisZaman){ clearTimeout(mkAkisZaman); mkAkisZaman = null; }
+    if (mkSatirZaman){ clearTimeout(mkSatirZaman); mkSatirZaman = null; }
+    mkDaktiloDurdur();
+    mkTumFlapTopla();
     ekranGoster("ekranButon", $("acButon"));
   }
+
   function geriSayimBaslat(){
+    mkMekanizmaKur();
+    mkTonYaz(hedef - Date.now());                 /* ekran görünür olur olmaz doğru ton */
     ekranGoster("ekranGeri");
-    geriSayimGuncelle();
+    geriSayimGuncelle();                          /* rakamlar anında dolsun */
     sayacId = setInterval(geriSayimGuncelle, 250);
+    mkTorenBaslat();
   }
+
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && sayacId) geriSayimGuncelle();
+    if (document.hidden || !sayacId) return;
+    mkTumFlapTopla();                             /* yarım kalmış kanat kalmasın */
+    if (mkAcildi && !azHareket){
+      mkAkisAc();                                 /* uzayan yolu yumuşak yakala */
+      if (mkAkisZaman) clearTimeout(mkAkisZaman);
+      mkAkisZaman = setTimeout(function(){ mkAkisZaman = null; mkAkisKapa(); }, 1250);
+    }
+    mkSatirYaz(false);                            /* gün değiştiyse günün satırı yenilensin */
+    geriSayimGuncelle();
   });
 
   /* ---------- daktilo ---------- */
