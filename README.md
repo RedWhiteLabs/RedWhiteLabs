@@ -17,4 +17,12 @@ Windows için fotoğraf, video ve müzik görüntüleyici. iPhone fotoğrafları
 </tr>
 </table>
 
+### Diğer işler
+
+**Web:** Siteler, yönetim panelleri, veritabanları. Python, JavaScript, TypeScript, PHP.
+
+**Oyun:** Steam için bir oyun, iki kişilik ekiple geliştiriliyor.
+
+**Tasarım:** Arayüz, logo, grafik.
+
 Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues)
