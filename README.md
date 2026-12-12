@@ -15,14 +15,22 @@ Fotoğraf, video ve müzik görüntüleyici. iPhone fotoğraflarını (HEIC) ek 
 <a href="https://github.com/RedWhiteLabs/lenso/releases/latest/download/LensoSetup.exe"><b>İndir</b></a> | <a href="https://redwhitelabs.github.io/lenso/">Tanıtım</a> | <a href="https://github.com/RedWhiteLabs/lenso/releases">Yenilikler</a>
 </td>
 </tr>
+<tr>
+<td valign="top">
+<a href="https://sohbo.com"><img src="img/sohbo.png" alt="SOHBO, oyuncuların sosyal medyası"></a>
+<h3>SOHBO</h3>
+Oyun, sohbet ve topluluk aynı yerde. Bilgisayarda ve mobilde, tek hesapla.
+<br><br>
+<a href="https://sohbo.com"><b>sohbo.com</b></a>
+</td>
+<td valign="top">
+<a href="https://rwaflix.com"><img src="img/rwaflix.png" alt="RWAFlix, hikâyenin Türkçesi"></a>
+<h3>RWAFlix</h3>
+Görsel romanlar ve hikâye odaklı oyunlar, Türkçe çevirileriyle. Mağaza, kütüphane, incelemeler, rehberler ve forum bir arada.
+<br><br>
+<a href="https://rwaflix.com"><b>rwaflix.com</b></a> | +18
+</td>
+</tr>
 </table>
-
-### Diğer işler
-
-**Web:** Siteler, yönetim panelleri, veritabanları. Python, JavaScript, TypeScript, PHP.
-
-**Oyun:** Steam için bir oyun, iki kişilik ekiple geliştiriliyor.
-
-**Tasarım:** Arayüz, logo, grafik.
 
 Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues)
