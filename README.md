@@ -17,10 +17,4 @@ Windows için fotoğraf, video ve müzik görüntüleyici. iPhone fotoğrafları
 </tr>
 </table>
 
-### İş Bizde
-
-Bursa'da web tasarım ve yazılım şirketi. Web siteleri, e-ticaret, özel yazılım ve fabrika otomasyonu.
-
-[isbizde.com](https://isbizde.com) | admin@isbizde.com
-
 Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues)
