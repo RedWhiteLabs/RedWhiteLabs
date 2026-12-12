@@ -17,6 +17,17 @@ Fotoğraf, video ve müzik görüntüleyici. iPhone fotoğraflarını (HEIC) ek 
 </tr>
 <tr>
 <td valign="top">
+<a href="https://redwhitelabs.github.io/fabro/"><img src="https://redwhitelabs.github.io/fabro/img/uygulama.webp" alt="Fabro'da dönüştürülmüş dosyalar"></a>
+</td>
+<td valign="top">
+<h3>Fabro</h3>
+Görsel, video, ses, PDF, tablo ve arşiv dönüştürür. "En çok 50 MB olsun" de, o boyuta sığdırır. Dosyaların bilgisayarından çıkmaz.
+<br><br>
+<a href="https://github.com/RedWhiteLabs/fabro/releases/latest/download/FabroSetup.exe"><b>İndir</b></a> | <a href="https://redwhitelabs.github.io/fabro/">Tanıtım</a> | <a href="https://github.com/RedWhiteLabs/fabro/releases">Yenilikler</a>
+</td>
+</tr>
+<tr>
+<td valign="top">
 <a href="https://sohbo.com"><img src="img/sohbo.png" alt="SOHBO, oyuncuların sosyal medyası"></a>
 <h3>SOHBO</h3>
 Oyun, sohbet ve topluluk aynı yerde. Bilgisayarda ve mobilde, tek hesapla.
@@ -33,4 +44,4 @@ Görsel romanlar ve hikâye odaklı oyunlar, Türkçe çevirileriyle. Mağaza, k
 </tr>
 </table>
 
-Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues)
+Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues), [Fabro](https://github.com/RedWhiteLabs/fabro/issues)
