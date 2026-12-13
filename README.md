@@ -28,6 +28,17 @@ Görsel, video, ses, PDF, tablo ve arşiv dönüştürür. "En çok 50 MB olsun"
 </tr>
 <tr>
 <td valign="top">
+<a href="https://redwhitelabs.github.io/diskwise/"><img src="https://redwhitelabs.github.io/diskwise/img/uygulama.webp" alt="Diskwise hızlı arama"></a>
+</td>
+<td valign="top">
+<h3>Diskwise</h3>
+Bütün disklerde yazarken dosya bulur, neyin yer kapladığını gösterir. Alt Boşluk ile her yerden açılır.
+<br><br>
+<a href="https://github.com/RedWhiteLabs/diskwise/releases/latest/download/DiskwiseSetup.exe"><b>İndir</b></a> | <a href="https://redwhitelabs.github.io/diskwise/">Tanıtım</a> | <a href="https://github.com/RedWhiteLabs/diskwise/releases">Yenilikler</a>
+</td>
+</tr>
+<tr>
+<td valign="top">
 <a href="https://sohbo.com"><img src="img/sohbo.png" alt="SOHBO, oyuncuların sosyal medyası"></a>
 <h3>SOHBO</h3>
 Oyun, sohbet ve topluluk aynı yerde. Bilgisayarda ve mobilde, tek hesapla.
@@ -44,4 +55,4 @@ Görsel romanlar ve hikâye odaklı oyunlar, Türkçe çevirileriyle. Mağaza, k
 </tr>
 </table>
 
-Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues), [Fabro](https://github.com/RedWhiteLabs/fabro/issues)
+Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues), [Fabro](https://github.com/RedWhiteLabs/fabro/issues), [Diskwise](https://github.com/RedWhiteLabs/diskwise/issues)
