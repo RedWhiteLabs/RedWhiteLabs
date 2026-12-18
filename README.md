@@ -50,6 +50,17 @@ Pano geçmişi. Kopyaladığın her şeyi saklar, Alt + V ile arayıp yapıştı
 </tr>
 <tr>
 <td valign="top">
+<a href="https://redwhitelabs.github.io/ponte/"><img src="https://redwhitelabs.github.io/ponte/img/uygulama.webp" alt="Ponte'de telefondan gelenler"></a>
+</td>
+<td valign="top">
+<h3>Ponte</h3>
+Telefondan bilgisayara, bilgisayardan telefona dosya, yazı ve pano. Telefona uygulama kurulmaz, dosyalar evindeki ağdan çıkmaz.
+<br><br>
+<a href="https://github.com/RedWhiteLabs/ponte/releases/latest/download/Ponte.msi"><b>İndir</b></a> | <a href="https://redwhitelabs.github.io/ponte/">Tanıtım</a> | <a href="https://github.com/RedWhiteLabs/ponte/releases">Yenilikler</a>
+</td>
+</tr>
+<tr>
+<td valign="top">
 <a href="https://sohbo.com"><img src="img/sohbo.png" alt="SOHBO, oyuncuların sosyal medyası"></a>
 <h3>SOHBO</h3>
 Oyun, sohbet ve topluluk aynı yerde. Bilgisayarda ve mobilde, tek hesapla.
@@ -66,4 +77,4 @@ Görsel romanlar ve hikâye odaklı oyunlar, Türkçe çevirileriyle. Mağaza, k
 </tr>
 </table>
 
-Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues), [Fabro](https://github.com/RedWhiteLabs/fabro/issues), [Diskwise](https://github.com/RedWhiteLabs/diskwise/issues), [Copia](https://github.com/RedWhiteLabs/copia/issues)
+Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues), [Fabro](https://github.com/RedWhiteLabs/fabro/issues), [Diskwise](https://github.com/RedWhiteLabs/diskwise/issues), [Copia](https://github.com/RedWhiteLabs/copia/issues), [Ponte](https://github.com/RedWhiteLabs/ponte/issues)
