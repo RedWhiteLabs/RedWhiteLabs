@@ -39,6 +39,17 @@ Bütün disklerde yazarken dosya bulur, neyin yer kapladığını gösterir. Alt
 </tr>
 <tr>
 <td valign="top">
+<a href="https://redwhitelabs.github.io/copia/"><img src="https://redwhitelabs.github.io/copia/img/uygulama.webp" alt="Copia'da kopyalananların geçmişi"></a>
+</td>
+<td valign="top">
+<h3>Copia</h3>
+Pano geçmişi. Kopyaladığın her şeyi saklar, Alt + V ile arayıp yapıştırırsın. Parolaları kaydetmez.
+<br><br>
+<a href="https://github.com/RedWhiteLabs/copia/releases/latest/download/CopiaSetup.exe"><b>İndir</b></a> | <a href="https://redwhitelabs.github.io/copia/">Tanıtım</a> | <a href="https://github.com/RedWhiteLabs/copia/releases">Yenilikler</a>
+</td>
+</tr>
+<tr>
+<td valign="top">
 <a href="https://sohbo.com"><img src="img/sohbo.png" alt="SOHBO, oyuncuların sosyal medyası"></a>
 <h3>SOHBO</h3>
 Oyun, sohbet ve topluluk aynı yerde. Bilgisayarda ve mobilde, tek hesapla.
@@ -55,4 +66,4 @@ Görsel romanlar ve hikâye odaklı oyunlar, Türkçe çevirileriyle. Mağaza, k
 </tr>
 </table>
 
-Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues), [Fabro](https://github.com/RedWhiteLabs/fabro/issues), [Diskwise](https://github.com/RedWhiteLabs/diskwise/issues)
+Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues), [Fabro](https://github.com/RedWhiteLabs/fabro/issues), [Diskwise](https://github.com/RedWhiteLabs/diskwise/issues), [Copia](https://github.com/RedWhiteLabs/copia/issues)
