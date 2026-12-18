@@ -61,6 +61,17 @@ Telefondan bilgisayara, bilgisayardan telefona dosya, yazı ve pano. Telefona uy
 </tr>
 <tr>
 <td valign="top">
+<a href="https://redwhitelabs.github.io/tempo/"><img src="https://redwhitelabs.github.io/tempo/img/uygulama.webp" alt="Tempo'da bir günün zaman çizgisi"></a>
+</td>
+<td valign="top">
+<h3>Tempo</h3>
+Bilgisayarda gün nasıl geçti, kendiliğinden yazar. Hangi programda ne kadar kaldığını kaydeder, gününü ve haftanı gösterir. Kayıtlar bilgisayarından çıkmaz.
+<br><br>
+<a href="https://github.com/RedWhiteLabs/tempo/releases/latest/download/TempoSetup.exe"><b>İndir</b></a> | <a href="https://redwhitelabs.github.io/tempo/">Tanıtım</a> | <a href="https://github.com/RedWhiteLabs/tempo/releases">Yenilikler</a>
+</td>
+</tr>
+<tr>
+<td valign="top">
 <a href="https://sohbo.com"><img src="img/sohbo.png" alt="SOHBO, oyuncuların sosyal medyası"></a>
 <h3>SOHBO</h3>
 Oyun, sohbet ve topluluk aynı yerde. Bilgisayarda ve mobilde, tek hesapla.
@@ -77,4 +88,4 @@ Görsel romanlar ve hikâye odaklı oyunlar, Türkçe çevirileriyle. Mağaza, k
 </tr>
 </table>
 
-Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues), [Fabro](https://github.com/RedWhiteLabs/fabro/issues), [Diskwise](https://github.com/RedWhiteLabs/diskwise/issues), [Copia](https://github.com/RedWhiteLabs/copia/issues), [Ponte](https://github.com/RedWhiteLabs/ponte/issues)
+Hata bildirimi: [Capto](https://github.com/RedWhiteLabs/capto/issues), [Lenso](https://github.com/RedWhiteLabs/lenso/issues), [Fabro](https://github.com/RedWhiteLabs/fabro/issues), [Diskwise](https://github.com/RedWhiteLabs/diskwise/issues), [Copia](https://github.com/RedWhiteLabs/copia/issues), [Ponte](https://github.com/RedWhiteLabs/ponte/issues), [Tempo](https://github.com/RedWhiteLabs/tempo/issues)
