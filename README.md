@@ -43,7 +43,7 @@ Bütün disklerde yazarken dosya bulur, neyin yer kapladığını gösterir. Alt
 </td>
 <td valign="top">
 <h3>Copia</h3>
-Pano geçmişi. Kopyaladığın her şeyi saklar, Alt + V ile arayıp yapıştırırsın. Parolaları kaydetmez.
+Pano geçmişi. Kopyaladığın her şeyi saklar, Alt + V ya da Win + V ile arayıp yapıştırırsın. Parolaları kaydetmez.
 <br><br>
 <a href="https://github.com/RedWhiteLabs/copia/releases/latest/download/CopiaSetup.exe"><b>İndir</b></a> | <a href="https://redwhitelabs.github.io/copia/">Tanıtım</a> | <a href="https://github.com/RedWhiteLabs/copia/releases">Yenilikler</a>
 </td>
